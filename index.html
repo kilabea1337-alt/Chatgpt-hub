@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>ChatGPT Hub</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__title">ChatGPT Hub</div>
+    <button id="btnInstall" class="ghost" hidden>Install</button>
+  </header>
+
+  <main class="container">
+    <section id="tab-chatgpt" class="tab active" aria-label="ChatGPT">
+      <h1>ChatGPT</h1>
+      <p class="muted">This hub opens the web version of ChatGPT (most reliable for Samsung S24 downloads).</p>
+
+      <div class="card">
+        <h2>Open</h2>
+        <div class="row">
+          <button class="primary" id="openChatGPT">Open ChatGPT (Web)</button>
+          <button class="secondary" id="openLogin">Open Login</button>
+        </div>
+        <div class="row">
+          <button class="secondary" id="openConversation">Open a Saved Conversation</button>
+        </div>
+        <p class="hint">Tip: stay signed in by using the same browser and not clearing cookies.</p>
+      </div>
+
+      <div class="card">
+        <h2>Quick Links</h2>
+        <div class="list" id="quickLinks"></div>
+        <div class="row">
+          <input id="qlTitle" placeholder="Title (e.g., Current chat)" />
+          <input id="qlUrl" placeholder="URL (paste from browser)" />
+        </div>
+        <div class="row">
+          <button class="secondary" id="addQuickLink">Add link</button>
+          <button class="ghost" id="clearQuickLinks">Clear all</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-downloads" class="tab" aria-label="Downloads Vault">
+      <h1>Downloads Vault</h1>
+      <p class="muted">This shows downloads you saved into this hub (ChatGPT cannot list server-side files automatically).</p>
+
+      <div class="card">
+        <h2>Add a download</h2>
+        <div class="grid2">
+          <input id="dlTitle" placeholder="Title" />
+          <input id="dlUrl" placeholder="File link (from ChatGPT in browser)" />
+          <input id="dlTags" placeholder="Tags (comma separated)" />
+          <select id="dlType">
+            <option value="PDF">PDF</option>
+            <option value="DOCX">DOCX</option>
+            <option value="RTF">RTF</option>
+            <option value="TXT">TXT</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <textarea id="dlNotes" placeholder="Notes"></textarea>
+        <div class="row">
+          <button class="primary" id="addDownload">Save</button>
+          <button class="ghost" id="exportDownloads">Export</button>
+          <button class="ghost" id="importDownloads">Import</button>
+        </div>
+        <input id="importDownloadsFile" type="file" accept="application/json" hidden />
+      </div>
+
+      <div class="card">
+        <h2>Search</h2>
+        <input id="dlSearch" placeholder="Search title, tags, notes..." />
+      </div>
+
+      <div class="card">
+        <h2>Saved downloads</h2>
+        <div class="list" id="downloadsList"></div>
+        <button class="ghost" id="clearDownloads">Clear all downloads</button>
+      </div>
+    </section>
+
+    <section id="tab-convos" class="tab" aria-label="Conversations">
+      <h1>Conversations</h1>
+      <p class="muted">Save links to important chats (open from the same browser where you stay signed in).</p>
+
+      <div class="card">
+        <h2>Add a conversation</h2>
+        <div class="grid2">
+          <input id="cvTitle" placeholder="Title" />
+          <input id="cvUrl" placeholder="Conversation URL" />
+          <input id="cvTags" placeholder="Tags (comma separated)" />
+          <select id="cvCategory">
+            <option value="General">General</option>
+            <option value="Medical">Medical</option>
+            <option value="Relationship">Relationship</option>
+            <option value="Military/Admin">Military/Admin</option>
+            <option value="Workflows">Workflows</option>
+          </select>
+        </div>
+        <textarea id="cvNotes" placeholder="Notes"></textarea>
+        <div class="row">
+          <button class="primary" id="addConvo">Save</button>
+          <button class="ghost" id="exportConvos">Export</button>
+          <button class="ghost" id="importConvos">Import</button>
+        </div>
+        <input id="importConvosFile" type="file" accept="application/json" hidden />
+      </div>
+
+      <div class="card">
+        <h2>Search</h2>
+        <input id="cvSearch" placeholder="Search title, tags, notes..." />
+      </div>
+
+      <div class="card">
+        <h2>Saved conversations</h2>
+        <div class="list" id="convosList"></div>
+        <button class="ghost" id="clearConvos">Clear all conversations</button>
+      </div>
+    </section>
+
+    <section id="tab-vault" class="tab" aria-label="Personal Vault">
+      <h1>Personal Vault</h1>
+      <p class="muted">PIN-locked and encrypted locally on your device. Default PIN: <b>000000</b>.</p>
+
+      <div class="card" id="vaultLocked">
+        <h2>Unlock</h2>
+        <p class="hint">Enter your 6-digit PIN to unlock. You can change it any time (requires current PIN).</p>
+        <div class="row">
+          <input id="pinInput" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" />
+          <button class="primary" id="unlockVault">Unlock</button>
+        </div>
+        <div id="vaultStatus" class="status"></div>
+      </div>
+
+      <div class="card hidden" id="vaultUnlocked">
+        <div class="row space">
+          <h2>Vault contents</h2>
+          <div class="row">
+            <button class="secondary" id="lockVault">Lock</button>
+          </div>
+        </div>
+
+        <div class="card inner">
+          <h3>Change PIN</h3>
+          <div class="grid2">
+            <input id="currentPin" inputmode="numeric" maxlength="6" placeholder="Current PIN" />
+            <input id="newPin" inputmode="numeric" maxlength="6" placeholder="New 6-digit PIN" />
+          </div>
+          <button class="secondary" id="changePin">Change PIN</button>
+          <div id="pinChangeStatus" class="status"></div>
+        </div>
+
+        <div class="card inner">
+          <h3>Your Information</h3>
+          <p class="hint">This is editable. Only what you enter is stored.</p>
+
+          <div class="grid2">
+            <input id="v_name" placeholder="Name" />
+            <input id="v_age" placeholder="Age" />
+            <input id="v_dob" placeholder="Date of Birth (YYYY-MM-DD)" />
+            <input id="v_gender" placeholder="Gender" />
+            <input id="v_occupation" placeholder="Occupation" />
+            <input id="v_address" placeholder="Current Address" />
+            <input id="v_hor" placeholder="Home of Record" />
+            <input id="v_organdonor" placeholder="Organ Donor Status" />
+          </div>
+
+          <label>Formal Diagnoses</label>
+          <textarea id="v_formal_dx" placeholder="List formal diagnoses"></textarea>
+
+          <label>Informal Diagnoses / Suspicions</label>
+          <textarea id="v_informal_dx" placeholder="List informal diagnoses/suspicions"></textarea>
+
+          <label>Current Relationship Analysis (up to date)</label>
+          <textarea id="v_relationships" placeholder="Current relationships summary"></textarea>
+
+          <label>Overstimulation Profile (what it looks like)</label>
+          <textarea id="v_overstim" placeholder="Your overstimulation signals, triggers, patterns"></textarea>
+
+          <label>Social Accommodations (what you may need)</label>
+          <textarea id="v_social_accom" placeholder="Accommodations that help you"></textarea>
+
+          <label>Parasocial / Context Notes (optional)</label>
+          <textarea id="v_parasocial" placeholder="Anything that may be pertinent for context"></textarea>
+
+          <label>Emergency Contacts</label>
+          <textarea id="v_emergency" placeholder="Names, relationships, phone numbers, notes"></textarea>
+
+          <label>Who You Are At Your Core</label>
+          <textarea id="v_core" placeholder="Short description of who you are"></textarea>
+
+          <label>Current Medications (dosage, frequency)</label>
+          <textarea id="v_meds" placeholder="Medication list"></textarea>
+
+          <label>Current Coping Mechanisms</label>
+          <textarea id="v_coping" placeholder="Coping mechanisms"></textarea>
+
+          <label>Current Self-Medication Techniques</label>
+          <textarea id="v_selfmed" placeholder="Self-med techniques"></textarea>
+
+          <div class="row">
+            <button class="primary" id="saveVault">Save Vault</button>
+            <button class="ghost" id="exportVault">Export (encrypted)</button>
+            <button class="ghost" id="importVault">Import (encrypted)</button>
+          </div>
+          <input id="importVaultFile" type="file" accept="application/json" hidden />
+          <div id="vaultSaveStatus" class="status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" role="navigation" aria-label="Tabs">
+    <button class="navbtn active" data-tab="chatgpt">ChatGPT</button>
+    <button class="navbtn" data-tab="downloads">Downloads</button>
+    <button class="navbtn" data-tab="convos">Convos</button>
+    <button class="navbtn" data-tab="vault">Vault</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
